@@ -19,7 +19,9 @@ public interface UserService {
     ResultResponse<?> getUserByPhone(String phone);
 
     Map<String, String> addUser(UserRequest request);
+
     List<User> getAllUser();
+
     @Transactional
     void updateUser(Long id, UserRequest request);
 
@@ -30,4 +32,7 @@ public interface UserService {
 
     @Transactional
     void updateUserforUser(UserRequest request);
+
+    @Transactional
+    void resetPassword(String email, String newPassword);
 }

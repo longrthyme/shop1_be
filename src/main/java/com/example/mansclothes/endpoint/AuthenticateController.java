@@ -28,7 +28,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-
 @RestController
 @RequestMapping("/v1")
 @RequiredArgsConstructor
@@ -40,14 +39,13 @@ public class AuthenticateController {
     private final UserService userService;
     private final MyWebSocketHandler myWebSocketHandler;
 
-
-
     private final OtpService otpService;
 
     @PostMapping("/login")
     public ResponseEntity<?> authenticateAndGetToken(@Valid @RequestBody AuthRequest authRequest) {
         try {
-            Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword()));
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword()));
 
             User user = (User) authentication.getPrincipal();
             String role = user.getRole().getName();
@@ -56,8 +54,8 @@ public class AuthenticateController {
 
             // Hủy tất cả các token hiện có của người dùng
             revokeAllUserTokens(user);
-            saveToken(user,jwtToken,TokenType.ACCESS.toString());
-            return ResponseEntity.ok(new AuthResponse(jwtToken,role));
+            saveToken(user, jwtToken, TokenType.ACCESS.toString());
+            return ResponseEntity.ok(new AuthResponse(jwtToken, role));
 
         } catch (InternalAuthenticationServiceException | BadCredentialsException ex) {
             ex.printStackTrace();
@@ -73,19 +71,22 @@ public class AuthenticateController {
     private void revokeAllUserTokens(User user) {
         // Tìm tất cả các token hợp lệ của người dùng
         List<Token> validUserTokens = tokenRepo.findAllByUserId(user.getId());
-        if (validUserTokens.isEmpty()) return;
+        if (validUserTokens.isEmpty())
+            return;
         // Đánh dấu các token đó là hết hạn và bị hủy
         validUserTokens.forEach(token -> tokenRepo.deleteById(token.getId()));
     }
+
     private void saveToken(User user, String jwtToken, String type) {
-       Token token =Token.builder()
-               .user(user)
-               .token(jwtToken)
-               .isExpireTime(false)
-               .tokenType(type)
-               .build();
-       tokenRepo.save(token);
+        Token token = Token.builder()
+                .user(user)
+                .token(jwtToken)
+                .isExpireTime(false)
+                .tokenType(type)
+                .build();
+        tokenRepo.save(token);
     }
+
     @PostMapping("/register")
     public ResponseEntity<?> resgister(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.ok(userService.register(request));
@@ -127,6 +128,30 @@ public class AuthenticateController {
         } else {
             return ResponseEntity.badRequest().body(Map.of("message", "Invalid or expired OTP", "valid", false));
         }
+    }
+
+    // Step 3: Reset Password (after OTP verification)
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        String otp = request.get("otp");
+        String newPassword = request.get("newPassword");
+
+        if (email == null || otp == null || newPassword == null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Email, OTP, and new password are required"));
+        }
+
+        // Verify OTP one more time before resetting password
+        boolean valid = otpService.verifyOtp(email, otp);
+
+        if (!valid) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Invalid or expired OTP"));
+        }
+
+        // Reset the password
+        userService.resetPassword(email, newPassword);
+
+        return ResponseEntity.ok(Map.of("message", "Password reset successfully"));
     }
 
 }

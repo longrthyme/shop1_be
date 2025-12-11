@@ -60,7 +60,8 @@ public class UserServiceImpl implements UserService {
     }
 
     private void addRole(User user, String roleName) {
-        Role role = roleRepo.findByName(roleName).orElseThrow(() -> new EmptyResultDataAccessException("Role không tồn tại", 0));
+        Role role = roleRepo.findByName(roleName)
+                .orElseThrow(() -> new EmptyResultDataAccessException("Role không tồn tại", 0));
         user.setRole(role);
     }
 
@@ -74,41 +75,45 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResultResponse<?> getAllUser(int page, int limit, String sortBy, Long id) {
-        //tạo sort rỗng
+        // tạo sort rỗng
         Sort sort = null;
 
-        //Lấy kiểu sắp xếp từ UserSortType
+        // Lấy kiểu sắp xếp từ UserSortType
         UserSortType type = UserSortType.fromStringUser(sortBy);
-        //test1
-        //Xử lý sắp xếp dựa trên kiểu sắp xếp lấy được
+        // test1
+        // Xử lý sắp xếp dựa trên kiểu sắp xếp lấy được
         switch (type) {
             case NAME_ASC -> sort = SortUtil.getSortOption(NAME_ASC.getFieldName(), NAME_ASC.getSortType());
             case NAME_DESC -> sort = SortUtil.getSortOption(NAME_DESC.getFieldName(), NAME_DESC.getSortType());
-            case CREATED_AT_ASC -> sort = SortUtil.getSortOption(CREATED_AT_ASC.getFieldName(), CREATED_AT_ASC.getSortType());
-            case CREATED_AT_DESC -> sort = SortUtil.getSortOption(CREATED_AT_DESC.getFieldName(), CREATED_AT_DESC.getSortType());
+            case CREATED_AT_ASC ->
+                sort = SortUtil.getSortOption(CREATED_AT_ASC.getFieldName(), CREATED_AT_ASC.getSortType());
+            case CREATED_AT_DESC ->
+                sort = SortUtil.getSortOption(CREATED_AT_DESC.getFieldName(), CREATED_AT_DESC.getSortType());
             case null -> {
             }
         }
 
-        //Tạo Pageable với thông tin phân trang và sắp xếp
+        // Tạo Pageable với thông tin phân trang và sắp xếp
         Pageable pageable = PageAbleUtils.getPageable(page, limit, sort);
 
-        //Truy vấn dữ liệu từ userRepo
+        // Truy vấn dữ liệu từ userRepo
         Page<User> query = userRepo.findAllByRoleId(id, pageable);
 
-        //Trả về kết quả
+        // Trả về kết quả
         return new ResultResponse<>(query.getContent(), query.getTotalElements());
     }
 
     @Override
     public ResultResponse<?> getUserById(Long id) {
-        User user = userRepo.findById(id).orElseThrow(() -> new EmptyResultDataAccessException("Không tìm thấy user", 0));
+        User user = userRepo.findById(id)
+                .orElseThrow(() -> new EmptyResultDataAccessException("Không tìm thấy user", 0));
         return new ResultResponse<>(user, 0L);
     }
 
     @Override
     public ResultResponse<?> getUserByPhone(String phone) {
-        User user = userRepo.findByPhone(phone).orElseThrow(() -> new EmptyResultDataAccessException("Không tìm thấy user", 0));
+        User user = userRepo.findByPhone(phone)
+                .orElseThrow(() -> new EmptyResultDataAccessException("Không tìm thấy user", 0));
         return new ResultResponse<>(user, 0L);
     }
 
@@ -123,7 +128,7 @@ public class UserServiceImpl implements UserService {
         newUser.setFullName(request.getFullName());
         newUser.setAddress(request.getAddress());
         newUser.setPhone(request.getPhone());
-        //newUser.setIsDeleted(false);
+        // newUser.setIsDeleted(false);
         userRepo.save(newUser);
         map.put("message", "OK");
         return map;
@@ -147,7 +152,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public void updateUser(Long id, UserRequest request) {
         isValidName(request.getFullName());
-        User exist = userRepo.findById(id).orElseThrow(() -> new EmptyResultDataAccessException("User không tồn tại", 0));
+        User exist = userRepo.findById(id)
+                .orElseThrow(() -> new EmptyResultDataAccessException("User không tồn tại", 0));
         // Kiểm tra trùng tên chỉ khi tên mới khác với tên hiện tại
         if (!exist.getEmail().equals(request.getEmail()) && userRepo.existsByEmail(request.getEmail())) {
             throw new IllegalArgumentException("Email đã được sử dụng.");
@@ -169,8 +175,9 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void deleteUserandEmp(Long id) {
-        //kiểm tra màu có tồn tại không
-        User exist = userRepo.findById(id).orElseThrow(() -> new EmptyResultDataAccessException("User không tồn tại", 0));
+        // kiểm tra màu có tồn tại không
+        User exist = userRepo.findById(id)
+                .orElseThrow(() -> new EmptyResultDataAccessException("User không tồn tại", 0));
         exist.setIsDeleted(true);
         userRepo.save(exist);
     }
@@ -178,7 +185,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResultResponse<?> getUser() {
         Long id = SecurityUtils.getUserId();
-        User user = userRepo.findById(id).orElseThrow(() -> new EmptyResultDataAccessException("Không tìm thấy user", 0));
+        User user = userRepo.findById(id)
+                .orElseThrow(() -> new EmptyResultDataAccessException("Không tìm thấy user", 0));
         return new ResultResponse<>(user, 0L);
     }
 
@@ -187,7 +195,8 @@ public class UserServiceImpl implements UserService {
     public void updateUserforUser(UserRequest request) {
         isValidName(request.getFullName());
         Long id = SecurityUtils.getUserId();
-        User exist = userRepo.findById(id).orElseThrow(() -> new EmptyResultDataAccessException("User không tồn tại", 0));
+        User exist = userRepo.findById(id)
+                .orElseThrow(() -> new EmptyResultDataAccessException("User không tồn tại", 0));
 
         // Kiểm tra email có thay đổi hay không
         if (!exist.getEmail().equals(request.getEmail()) && userRepo.existsByEmail(request.getEmail())) {
@@ -219,6 +228,17 @@ public class UserServiceImpl implements UserService {
 
         // Lưu cập nhật vào DB
         userRepo.save(exist);
+    }
+
+    @Transactional
+    @Override
+    public void resetPassword(String email, String newPassword) {
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new EmptyResultDataAccessException("Không tìm thấy user với email: " + email, 0));
+
+        // Encode and update password
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepo.save(user);
     }
 
 }

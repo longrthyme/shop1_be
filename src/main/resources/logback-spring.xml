@@ -1,0 +1,43 @@
+<!--<configuration>-->
+<!--    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">-->
+<!--        <encoder>-->
+<!--            <pattern>%d{yyyy-MM-dd HH:mm:ss} - %msg%n</pattern>-->
+<!--        </encoder>-->
+<!--    </appender>-->
+
+<!--    &lt;!&ndash; Bật log cho Spring Security &ndash;&gt;-->
+<!--    <logger name="org.springframework.security" level="DEBUG"/>-->
+<!--    <logger name="org.springframework.web" level="DEBUG"/>-->
+
+<!--    <root level="INFO">-->
+<!--        <appender-ref ref="STDOUT"/>-->
+<!--    </root>-->
+<!--</configuration>-->
+<configuration>
+    <!-- Định nghĩa appender để ghi log ra file -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/order_proxy.log</file>
+
+        <!-- Pattern layout cho log -->
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss} %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+
+        <!-- Kích hoạt rolling policy -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- Định nghĩa tên file log cũ (sẽ nén thành .gz) -->
+            <fileNamePattern>logs/order_proxy.log.%d{yyyy-MM-dd}.%i.gz</fileNamePattern>
+            <!-- Giữ lại file log trong 30 ngày -->
+            <maxHistory>30</maxHistory>
+            <!-- Đặt giới hạn kích thước file log trước khi tạo file mới -->
+            <timeBasedFileNamingAndTriggeringPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedFNATP">
+                <maxFileSize>10MB</maxFileSize>
+            </timeBasedFileNamingAndTriggeringPolicy>
+        </rollingPolicy>
+    </appender>
+
+    <!-- Gắn appender vào logger -->
+    <root level="INFO">
+        <appender-ref ref="FILE" />
+    </root>
+</configuration>

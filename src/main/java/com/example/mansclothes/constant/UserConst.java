@@ -1,0 +1,16 @@
+package com.example.mansclothes.constant;
+
+import java.util.List;
+
+public class UserConst {
+    public static Integer STATUS_ACTIVE = 1;
+    public static Integer STATUS_INACTIVE = 0;
+    public static Integer STATUS_NON_EMAIL_VERIFIED = 2;
+
+    public static String ROLE_ADMIN = "ADMIN";
+    public static String ROLE_EMP = "EMPLOYEE";
+    public static String ROLE_USER = "USER";
+    public static String ROLE_GUEST = "GUEST";
+
+    public static List<String> ROLE_LIST = List.of(ROLE_ADMIN, ROLE_USER, ROLE_GUEST,ROLE_EMP);
+}
